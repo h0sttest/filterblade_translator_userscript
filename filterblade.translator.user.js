@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Filterblade Translator
 // @namespace    filterblade.translator
-// @version      3.29
+// @version      3.29.3
 // @description  translate filterblade.xyz
 // @author       hosttest
 // @run-at       document-end
@@ -88,6 +88,8 @@
 			sel.childNodes.forEach((opt) => {
 				let origin = opt.value;
 				let trim = trimRegex.exec(origin);
+				if(!trim)
+					return;
 				let trimmed = trim[2];
 				let trans = _DICT_[trimmed];
 				if(trimmed && trans && trimmed !== trans) {
@@ -99,6 +101,8 @@
 		function evt(e) {
 			let trans = inp.value;
 			let trim = trimRegex.exec(trans);
+			if(!trim)
+				return;
 			let trimmed = trim[2];
 			let origin = sel.querySelector(`[data-trans="${trimmed}"]`)?.value || null;
 			if(!trimmed || !origin) return;
@@ -148,7 +152,7 @@
 		let callback = (arg instanceof Function) ? arg : function(m) {
 			if(!localStorage.getItem("translator")) return;
 			let walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, (text) => {
-				if(!text.nodeValue || !_DICT_[regex.exec(text.nodeValue)[2]])
+				if(!text.nodeValue)
 					return NodeFilter.FILTER_REJECT;
 				return NodeFilter.FILTER_ACCEPT;
 			});
@@ -156,9 +160,11 @@
 			while((text = walker.nextNode())) {
 				let origin = text.nodeValue;
 				let trim = regex.exec(origin);
+				if(!trim)
+					continue;
 				let trimmed = trim[2];
 				let trans = _DICT_[trimmed];
-				if(trimmed !== trans) {
+				if(trans && trimmed !== trans) {
 					text.nodeValue = (trim[1] || trim[3]) ? origin.replace(trimmed, trans) : trans;
 				}
 			}
