@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Filterblade Translator
 // @namespace    filterblade.translator
-// @version      3.29.3
+// @version      3.30
 // @description  translate filterblade.xyz
 // @author       hosttest
 // @run-at       document-end
@@ -19,7 +19,6 @@
 	if(!localStorage.getItem("translator")) {
 		let v = new Date().getTime();
 		localStorage.setItem("translator:dropdown", v);
-		localStorage.setItem("translator:keephover", v);
 		localStorage.setItem("translator", v);
 	}
 
@@ -34,15 +33,15 @@
 			return false;
 		} else if((accord instanceof VisualDiv) || (accord instanceof VisualAccordion_OnDemand)) {
 			for(let d of accord.content) {
-				d && navAccord(d, ++depth);
+				d && navAccord(d, depth+1);
 			}
 		} else if((accord instanceof ElementAdder_Tier) || (accord instanceof ElementAdder_Stat)) {
 			for(let d of accord.childElements) {
-				d && navAccord(d, ++depth);
+				d && navAccord(d, depth+1);
 			}
 		} else if(accord instanceof ListHandler) {
 			for(let d of accord.listElements) {
-				d && navAccord(d, ++depth);
+				d && navAccord(d, depth+1);
 			}
 		}
 		return observe(accord.id, accord);
@@ -201,22 +200,6 @@
 		bindObs(window.hoverBox);
 		bindObs(window.LootSimulatorInnerDiv, simRegex);
 		return bakOpen.apply(this, arguments);
-	}
-})();
-
-
-// keep showing hover tooltip
-(function() {
-	let key = false;
-	let evt = (e) => key = e.ctrlKey || e.shiftKey;
-	let bakClear = window.clearHoverBox;
-	document.addEventListener('keydown', evt);
-	document.addEventListener('keyup', evt);
-	window.clearHoverBox = function(e) {
-		if(key && !!localStorage.getItem("translator:keephover") && e && e.matches(":hover")) {
-			return false;
-		}
-		return bakClear.apply(this, arguments);
 	}
 })();
 
